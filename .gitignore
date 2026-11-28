@@ -1,0 +1,18 @@
+node_modules
+dist
+dist-ssr
+*.local
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+auto-imports.d.ts
+components.d.ts
+dev-dist
+
+# Android signing material — never commit these
+*.jks
+*.keystore
+capacitor/android/keystore.properties
+capacitor/android/.idea/
+capacitor/android/local.properties

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="white">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>La Compra — Shopping list</title>
+    <meta
+      name="description"
+      content="La Compra is a simple, private shopping list that works offline."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f4f6f8" id="theme-color-meta" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="La Compra" />
+    <meta name="format-detection" content="telephone=no" />
+    <script>
+      ;(() => {
+        try {
+          const themes = {
+            white: { dark: false, color: '#f4f6f8' },
+            creme: { dark: false, color: '#efe7d8' },
+            sage: { dark: false, color: '#e3ece2' },
+            sky: { dark: false, color: '#e2edf7' },
+            dark: { dark: true, color: '#101211' },
+            midnight: { dark: true, color: '#0b1020' }
+          }
+          const stored = JSON.parse(localStorage.getItem('lacompra:settings:v1') || '{}')
+          const theme = themes[stored.theme] ? stored.theme : 'white'
+          const selected = themes[theme]
+          const root = document.documentElement
+          root.dataset.theme = theme
+          root.classList.toggle('dark', selected.dark)
+          root.style.colorScheme = selected.dark ? 'dark' : 'light'
+          document.getElementById('theme-color-meta')?.setAttribute('content', selected.color)
+        } catch {
+          // Keep the default light theme if storage is unavailable.
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app" class="isolate"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

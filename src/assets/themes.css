@@ -1,0 +1,158 @@
+/* ─────────────────────────────────────────────────────────────
+   La Compra themes
+   Each theme overrides both the app tokens and Nuxt UI's tokens.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --ui-radius: 0.75rem;
+}
+
+html[data-theme='white'] {
+  --app-bg: #eef1f5;
+  --app-shell: #f6f8f7;
+  --app-glow-a: rgba(34, 197, 94, 0.16);
+  --app-glow-b: rgba(56, 189, 248, 0.12);
+  --app-shadow: 24px 32px 80px -48px rgba(20, 32, 25, 0.55);
+
+  --ui-bg: #f6f8f7;
+  --ui-bg-muted: #edf1ee;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #e0e7e2;
+  --ui-bg-inverted: #142019;
+  --ui-text: #3b463e;
+  --ui-text-muted: #5f6c63;
+  --ui-text-toned: #4c5a50;
+  --ui-text-dimmed: #66736a;
+  --ui-text-highlighted: #142019;
+  --ui-text-inverted: #ffffff;
+  --ui-border: #e1e8e3;
+  --ui-border-muted: #ebf0ec;
+  --ui-border-accented: #cfd9d2;
+  --ui-border-inverted: #142019;
+  --ui-primary: #15803d;
+}
+
+html[data-theme='creme'] {
+  --app-bg: #e9dfcd;
+  --app-shell: #f7f0e1;
+  --app-glow-a: rgba(194, 65, 12, 0.12);
+  --app-glow-b: rgba(234, 179, 8, 0.16);
+  --app-shadow: 24px 32px 80px -48px rgba(79, 55, 25, 0.55);
+
+  --ui-bg: #f7f0e1;
+  --ui-bg-muted: #efe5d2;
+  --ui-bg-elevated: #fffaf1;
+  --ui-bg-accented: #e7d9c0;
+  --ui-bg-inverted: #33291c;
+  --ui-text: #4a3b29;
+  --ui-text-muted: #6f5d45;
+  --ui-text-toned: #5b4a34;
+  --ui-text-dimmed: #746148;
+  --ui-text-highlighted: #2d2215;
+  --ui-text-inverted: #fffaf1;
+  --ui-border: #e6d8bf;
+  --ui-border-muted: #efe5d2;
+  --ui-border-accented: #d9c7a8;
+  --ui-border-inverted: #33291c;
+  --ui-primary: #c2410c;
+}
+
+html[data-theme='sage'] {
+  --app-bg: #dfe9dc;
+  --app-shell: #eef4eb;
+  --app-glow-a: rgba(21, 128, 61, 0.14);
+  --app-glow-b: rgba(132, 204, 22, 0.14);
+  --app-shadow: 24px 32px 80px -48px rgba(31, 54, 38, 0.5);
+
+  --ui-bg: #eef4eb;
+  --ui-bg-muted: #e3ecdf;
+  --ui-bg-elevated: #fbfdf9;
+  --ui-bg-accented: #d5e2d0;
+  --ui-bg-inverted: #1d2a21;
+  --ui-text: #3c4b41;
+  --ui-text-muted: #5b6c60;
+  --ui-text-toned: #4b5c50;
+  --ui-text-dimmed: #5f7064;
+  --ui-text-highlighted: #1a271f;
+  --ui-text-inverted: #ffffff;
+  --ui-border: #d6e2d1;
+  --ui-border-muted: #e3ecdf;
+  --ui-border-accented: #c3d4bd;
+  --ui-border-inverted: #1d2a21;
+  --ui-primary: #15803d;
+}
+
+html[data-theme='sky'] {
+  --app-bg: #dce9f5;
+  --app-shell: #edf5fb;
+  --app-glow-a: rgba(3, 105, 161, 0.13);
+  --app-glow-b: rgba(99, 102, 241, 0.1);
+  --app-shadow: 24px 32px 80px -48px rgba(22, 45, 70, 0.5);
+
+  --ui-bg: #edf5fb;
+  --ui-bg-muted: #e2ecf6;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #d4e4f2;
+  --ui-bg-inverted: #16263a;
+  --ui-text: #3a4b60;
+  --ui-text-muted: #596c82;
+  --ui-text-toned: #475a70;
+  --ui-text-dimmed: #5b6e84;
+  --ui-text-highlighted: #152536;
+  --ui-text-inverted: #ffffff;
+  --ui-border: #d8e5f1;
+  --ui-border-muted: #e4edf6;
+  --ui-border-accented: #c5d8e8;
+  --ui-border-inverted: #16263a;
+  --ui-primary: #0369a1;
+}
+
+html[data-theme='dark'] {
+  --app-bg: #0d100e;
+  --app-shell: #141816;
+  --app-glow-a: rgba(74, 222, 128, 0.09);
+  --app-glow-b: rgba(45, 212, 191, 0.06);
+  --app-shadow: 24px 32px 80px -40px rgba(0, 0, 0, 0.9);
+
+  --ui-bg: #141816;
+  --ui-bg-muted: #191e1b;
+  --ui-bg-elevated: #1d231f;
+  --ui-bg-accented: #29312b;
+  --ui-bg-inverted: #f3f5f2;
+  --ui-text: #c9d2cb;
+  --ui-text-muted: #929e96;
+  --ui-text-toned: #b1bcb4;
+  --ui-text-dimmed: #7f8b83;
+  --ui-text-highlighted: #f4f7f4;
+  --ui-text-inverted: #0c1410;
+  --ui-border: #2b332d;
+  --ui-border-muted: #232a25;
+  --ui-border-accented: #38423b;
+  --ui-border-inverted: #f3f5f2;
+  --ui-primary: #4ade80;
+}
+
+html[data-theme='midnight'] {
+  --app-bg: #080d1a;
+  --app-shell: #10182b;
+  --app-glow-a: rgba(167, 139, 250, 0.13);
+  --app-glow-b: rgba(96, 165, 250, 0.08);
+  --app-shadow: 24px 32px 80px -40px rgba(0, 0, 0, 0.95);
+
+  --ui-bg: #10182b;
+  --ui-bg-muted: #141d33;
+  --ui-bg-elevated: #1a2440;
+  --ui-bg-accented: #263354;
+  --ui-bg-inverted: #eef1fb;
+  --ui-text: #c8d2e8;
+  --ui-text-muted: #909db9;
+  --ui-text-toned: #adb9d2;
+  --ui-text-dimmed: #7c89a6;
+  --ui-text-highlighted: #f2f5ff;
+  --ui-text-inverted: #0c1224;
+  --ui-border: #293552;
+  --ui-border-muted: #212c46;
+  --ui-border-accented: #374667;
+  --ui-border-inverted: #eef1fb;
+  --ui-primary: #a78bfa;
+}

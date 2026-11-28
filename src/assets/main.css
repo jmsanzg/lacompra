@@ -1,0 +1,299 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "./themes.css";
+
+@theme {
+  --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background-color: var(--app-bg);
+    text-rendering: optimizeLegibility;
+  }
+
+  html,
+  body,
+  #app {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--ui-text);
+    background-color: var(--app-bg);
+    background-image:
+      radial-gradient(65rem 36rem at 8% -8%, var(--app-glow-a), transparent 65%),
+      radial-gradient(52rem 32rem at 108% 12%, var(--app-glow-b), transparent 62%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  input::placeholder {
+    color: var(--ui-text-dimmed);
+  }
+
+  /* iOS zooms the page when a focused input is smaller than 16px. */
+  @media (pointer: coarse) {
+    input {
+      font-size: 16px;
+    }
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--ui-primary) 28%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--ui-primary) 65%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+/* ── App frame ─────────────────────────────────────────────── */
+
+.app-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--app-shell);
+}
+
+@media (min-width: 640px) {
+  .app-frame {
+    padding: 1.5rem;
+  }
+
+  .app-shell {
+    width: 32rem;
+    height: min(56rem, calc(100vh - 3rem));
+    height: min(56rem, calc(100dvh - 3rem));
+    border: 1px solid var(--ui-border);
+    border-radius: 2.25rem;
+    box-shadow: var(--app-shadow);
+  }
+}
+
+.app-header {
+  background: color-mix(in oklab, var(--app-shell) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.app-nav {
+  background: color-mix(in oklab, var(--ui-bg-elevated) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+}
+
+.scroll-area {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+.surface-card {
+  background: var(--ui-bg-elevated);
+  border: 1px solid var(--ui-border);
+  box-shadow:
+    0 1px 2px color-mix(in oklab, var(--ui-bg-inverted) 4%, transparent),
+    0 18px 40px -32px color-mix(in oklab, var(--ui-bg-inverted) 35%, transparent);
+}
+
+/* ── Brand mark ────────────────────────────────────────────── */
+
+.brand-mark {
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.45), transparent 55%),
+    linear-gradient(145deg, color-mix(in oklab, var(--ui-primary) 82%, white), var(--ui-primary));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px -10px color-mix(in oklab, var(--ui-primary) 85%, transparent);
+}
+
+/* ── Item rows ─────────────────────────────────────────────── */
+
+.item-shell {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.item-shell > .item-shell-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.item-shell.is-leaving {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.item-shell.is-leaving .item-row {
+  transform: translateX(18px) scale(0.97);
+  opacity: 0;
+}
+
+.item-row {
+  animation: row-in 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  background: transparent;
+  transition:
+    background-color 180ms ease,
+    transform 220ms ease,
+    opacity 220ms ease;
+}
+
+.item-row:hover {
+  background: color-mix(in oklab, var(--ui-bg-muted) 65%, transparent);
+}
+
+.item-row:focus-within {
+  background: color-mix(in oklab, var(--ui-bg-muted) 82%, transparent);
+}
+
+.item-input:placeholder-shown {
+  font-weight: 500;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Drag & drop ───────────────────────────────────────────── */
+
+.drag-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.sortable-ghost {
+  opacity: 0.3;
+}
+
+.sortable-ghost .item-row {
+  background: color-mix(in oklab, var(--ui-primary) 8%, transparent);
+  border-radius: 1rem;
+  outline: 1.5px dashed color-mix(in oklab, var(--ui-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.sortable-chosen .item-row {
+  background: color-mix(in oklab, var(--ui-primary) 7%, transparent);
+  border-radius: 1rem;
+}
+
+.sortable-drag {
+  opacity: 1 !important;
+}
+
+.sortable-drag .item-row {
+  background: var(--ui-bg-elevated);
+  border-radius: 1rem;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.55);
+  transform: scale(1.015);
+}
+
+/* ── Page transitions ──────────────────────────────────────── */
+
+.view-enter-active,
+.view-leave-active {
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.view-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.snackbar-enter-active,
+.snackbar-leave-active {
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.snackbar-enter-from,
+.snackbar-leave-to {
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+}
+
+/* ── Small utilities ───────────────────────────────────────── */
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.no-number-spinners {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.no-number-spinners::-webkit-outer-spin-button,
+.no-number-spinners::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+/* Keep the app calm for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
