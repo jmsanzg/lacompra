@@ -65,6 +65,22 @@ Deploy the contents of `dist/` to any static host. After deploying over **HTTPS*
 
 The web app ships a web manifest, 192/512 px icons, a maskable icon, and a Workbox service worker that precaches the app shell. The Capacitor build does **not** register the service worker, because its assets are bundled inside the native app.
 
+### GitHub Pages
+
+The project also has a GitHub Pages build:
+
+```bash
+npm run deploy
+```
+
+This builds with the repository base path (`/lacompra/`), copies `dist/` to the `gh-pages` branch and adds `.nojekyll`. In the repository, set **Settings → Pages → Source** to the `gh-pages` branch / root folder. The site is then available at:
+
+```text
+https://<your-user>.github.io/lacompra/
+```
+
+The GitHub Pages base path is set in `vite.config.ts`. If the repository is renamed, update `/lacompra/` there before deploying again. A normal `npm run build` still targets the domain root for other static hosts.
+
 ## Android app (Capacitor)
 
 The native wrapper lives in its own subdirectory, [`capacitor/`](./capacitor), so it does not interfere with the web build:
@@ -203,7 +219,7 @@ capacitor/
 ## Notes for deployment
 
 - Build output lives in `dist/`.
-- The service worker expects the app at the domain root (`start_url` and `navigateFallback` are `/`). For a subpath deployment, update `base`, the PWA manifest and the Workbox fallback in `vite.config.ts`.
+- `npm run build` targets the domain root. `npm run build:pages` targets GitHub Pages at `/lacompra/`; the Vite base, PWA manifest and Workbox fallback all follow that base.
 - The manifest is generated at `dist/manifest.webmanifest`.
 
 Made for calm grocery runs.

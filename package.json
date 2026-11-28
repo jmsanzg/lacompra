@@ -14,12 +14,13 @@
     "build": "vite build && vue-tsc --noEmit",
     "typecheck": "vue-tsc --noEmit",
     "preview": "vite preview",
-    "deploy": "gh-pages -d dist",
+    "build:pages": "vite build --mode gh-pages && vue-tsc --noEmit",
+    "deploy": "npm run build:pages && gh-pages -d dist --nojekyll",
     "android:sync": "npm run build && npm run sync --workspace lacompra-capacitor",
     "android:open": "npm run open --workspace lacompra-capacitor",
     "android:assets": "npm run assets --workspace lacompra-capacitor",
     "android:run": "npm run build && npm run sync --workspace lacompra-capacitor && npm run run --workspace lacompra-capacitor",
-    "android:apk": "npm run build && npm run sync --workspace lacompra-capacitor && npm run apk --workspace lacompra-capacitor"
+    "android:apk": "npm run build && npm run sync -orkspace lacompra-capacitor && npm run apk --workspace lacompra-capacitor"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",
