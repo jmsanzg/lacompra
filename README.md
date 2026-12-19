@@ -8,6 +8,7 @@ La Compra keeps everything on your device: no account, no server, no tracking. T
 
 - **Two shopping tabs** — “To purchase” and “Purchased”. Ticking an item fades it out of one tab and adds it to the other, with an undo snackbar.
 - **Fast line editing** — every item has an editable name, a quantity (default `1`) and a remove button. Press **Enter** while editing to create the next empty line, already focused.
+- **Spanish grocery autocomplete** — the quick-add bar suggests from a catalog of 800+ Spanish groceries, colours the matching group while typing and automatically files the item into its supermarket section. The input keeps focus after adding so you can type the next item immediately.
 - **Drag to reorder** — use the grip handle to sort items, on desktop and touch devices.
 - **Supermarket grouping** — 15 default groups (fruit & vegetables, meat, fish, dairy, bakery, cleaning, pets…). Items can be moved between groups from the colour dot menu, and groups can be added, removed or restored in Configuration.
 - **Configuration**
@@ -53,6 +54,7 @@ Other scripts:
 
 ```bash
 npm run typecheck
+npm run check:groceries   # validates the Spanish grocery catalog and classification
 ```
 
 ## Web app / PWA

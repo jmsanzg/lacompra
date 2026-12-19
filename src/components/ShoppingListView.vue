@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { DEFAULT_GROUP_COLORS } from '@/config'
 import { useShoppingList } from '@/composables/useShoppingList'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { useSettings } from '@/composables/useSettings'
+import { classifyGrocery, grocerySuggestions } from '@/data/groceries'
+import type { GroceryItem } from '@/data/groceries'
 import { groupLabel } from '@/i18n/groupLabel'
 import type { DefaultGroupKey, Group, Item } from '@/types'
 import EmptyState from './EmptyState.vue'
@@ -44,6 +47,9 @@ const clearOpen = ref(false)
 const quickText = ref('')
 const quickInput = ref<HTMLInputElement | null>(null)
 const quickGroupId = ref<string | null>(null)
+const quickGroupTouched = ref(false)
+const quickInputFocused = ref(false)
+let quickBlurTimer: ReturnType<typeof setTimeout> | undefined
 
 // Moving an item between two Sortable lists makes Sortable move the real DOM
 // node across Vue components. Without remounting both group sections, Vue can
@@ -69,9 +75,20 @@ const groupMenuItems = computed(() =>
     icon: 'i-lucide-tag',
     onSelect: () => {
       quickGroupId.value = group.id
-      nextTick(() => quickInput.value?.focus())
+      quickGroupTouched.value = true
+      nextTick(() => {
+        window.setTimeout(
+          () => quickInput.value?.focus({ preventScroll: true }),
+          60
+        )
+      })
     }
   }))
+)
+
+const suggestions = computed(() => grocerySuggestions(quickText.value))
+const showSuggestions = computed(
+  () => quickInputFocused.value && suggestions.value.length > 0
 )
 
 watch(
@@ -83,6 +100,49 @@ watch(
   },
   { immediate: true }
 )
+
+watch(quickText, value => {
+  if (quickGroupTouched.value) return
+
+  const groupKey = classifyGrocery(value)
+  const groupId = groupKey ? defaultGroupId(groupKey) : null
+  if (groupId) quickGroupId.value = groupId
+})
+
+onBeforeUnmount(() => {
+  if (quickBlurTimer) clearTimeout(quickBlurTimer)
+})
+
+function onQuickFocus() {
+  if (quickBlurTimer) clearTimeout(quickBlurTimer)
+  quickInputFocused.value = true
+}
+
+function onQuickBlur() {
+  quickBlurTimer = setTimeout(() => {
+    quickInputFocused.value = false
+  }, 180)
+}
+
+function preventMenuAutoFocus(event: Event) {
+  event.preventDefault()
+}
+
+function selectSuggestion(suggestion: GroceryItem) {
+  if (quickBlurTimer) clearTimeout(quickBlurTimer)
+
+  quickText.value = suggestion.name
+  quickGroupTouched.value = false
+  const groupId = defaultGroupId(suggestion.group)
+  if (groupId) quickGroupId.value = groupId
+
+  nextTick(() => {
+    quickInputFocused.value = true
+    quickInput.value?.focus({ preventScroll: true })
+    const end = quickInput.value?.value.length ?? 0
+    quickInput.value?.setSelectionRange(end, end)
+  })
+}
 
 function prefersReducedMotion() {
   return (
@@ -176,23 +236,30 @@ async function addFirst() {
   await focusItem(created.id)
 }
 
-async function quickAdd() {
-  const groupId = quickGroupId.value ?? list.groups.value[0]?.id ?? null
-  const created = list.addItem({
-    groupId,
-    purchased: false,
-    text: quickText.value.trim()
-  })
-  quickText.value = ''
-  await focusItem(created.id)
+function defaultGroupId(key: DefaultGroupKey): string | null {
+  return list.groups.value.find(group => group.defaultKey === key)?.id ?? null
 }
 
-function groupIdFor(key: DefaultGroupKey): string | null {
-  return (
-    list.groups.value.find(group => group.defaultKey === key)?.id ??
+async function quickAdd() {
+  const text = quickText.value.trim()
+  if (!text) {
+    quickInput.value?.focus({ preventScroll: true })
+    return
+  }
+
+  const catalogGroup = quickGroupTouched.value ? null : classifyGrocery(text)
+  const groupId =
+    (catalogGroup ? defaultGroupId(catalogGroup) : null) ??
+    quickGroupId.value ??
     list.groups.value[0]?.id ??
     null
-  )
+
+  list.addItem({ groupId, purchased: false, text })
+  quickText.value = ''
+  quickGroupTouched.value = false
+
+  await nextTick()
+  quickInput.value?.focus({ preventScroll: true })
 }
 
 async function loadSample() {
@@ -207,7 +274,7 @@ async function loadSample() {
   let firstId: string | null = null
   for (const entry of sample) {
     const item = list.addItem({
-      groupId: groupIdFor(entry.group),
+      groupId: defaultGroupId(entry.group) ?? list.groups.value[0]?.id ?? null,
       purchased: false,
       text: entry.text,
       quantity: entry.quantity
@@ -355,13 +422,43 @@ function clearPurchased() {
       class="quick-add-dock sticky bottom-0 z-20 -mx-4 mt-auto px-4 pb-3 pt-8"
     >
       <form
-        class="surface-card flex items-center gap-1 rounded-[1.2rem] p-1.5 pl-2"
+        class="surface-card relative flex items-center gap-1 rounded-[1.2rem] p-1.5 pl-2"
         @submit.prevent="quickAdd"
       >
+        <div
+          v-if="showSuggestions"
+          id="grocery-suggestions"
+          class="absolute inset-x-0 bottom-full z-30 mb-2 max-h-64 overflow-y-auto rounded-[1.2rem] border border-default bg-elevated p-1 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.55)]"
+          role="listbox"
+          :aria-label="t('list.itemPlaceholder')"
+        >
+          <button
+            v-for="suggestion in suggestions"
+            :key="suggestion.name"
+            type="button"
+            role="option"
+            :aria-selected="false"
+            class="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left transition hover:bg-muted active:bg-accented"
+            @mousedown.prevent
+            @click="selectSuggestion(suggestion)"
+          >
+            <span
+              class="size-2 shrink-0 rounded-full"
+              :style="{ backgroundColor: DEFAULT_GROUP_COLORS[suggestion.group] }"
+            />
+            <span class="min-w-0 flex-1 truncate text-sm font-bold text-default">
+              {{ suggestion.name }}
+            </span>
+            <span class="max-w-32 shrink-0 truncate text-[10px] font-bold text-muted">
+              {{ groupLabel({ defaultKey: suggestion.group }, t) }}
+            </span>
+          </button>
+        </div>
+
         <UDropdownMenu
           v-if="groupMenuItems.length > 0"
           :items="groupMenuItems"
-          :content="{ align: 'start', side: 'top' }"
+          :content="{ align: 'start', side: 'top', onCloseAutoFocus: preventMenuAutoFocus }"
           :ui="{ content: 'w-56' }"
         >
           <button
@@ -389,6 +486,12 @@ function clearPurchased() {
           class="min-w-0 flex-1 bg-transparent px-1.5 py-2 text-base font-semibold text-default outline-none placeholder:font-medium"
           :placeholder="t('list.addPlaceholder')"
           :aria-label="t('list.addPlaceholder')"
+          role="combobox"
+          aria-autocomplete="list"
+          :aria-controls="showSuggestions ? 'grocery-suggestions' : undefined"
+          :aria-expanded="showSuggestions"
+          @focus="onQuickFocus"
+          @blur="onQuickBlur"
         />
 
         <UButton
