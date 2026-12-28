@@ -5,7 +5,7 @@ import { DEFAULT_GROUP_COLORS } from '@/config'
 import { useShoppingList } from '@/composables/useShoppingList'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { useSettings } from '@/composables/useSettings'
-import { classifyGrocery, grocerySuggestions } from '@/data/groceries'
+import { grocerySuggestions } from '@/data/groceries'
 import type { GroceryItem } from '@/data/groceries'
 import { groupLabel, sortGroupsByLabel } from '@/i18n/groupLabel'
 import type { DefaultGroupKey, Group, Item } from '@/types'
@@ -31,9 +31,11 @@ const leavingIds = ref<string[]>([])
 const quickText = ref('')
 const quickInput = ref<HTMLInputElement | null>(null)
 const quickGroupId = ref<string | null>(null)
-const quickGroupTouched = ref(false)
 const quickInputFocused = ref(false)
+const groupMenuOpen = ref(false)
+const pendingGroupSelection = ref(false)
 let quickBlurTimer: ReturnType<typeof setTimeout> | undefined
+let promptTimer: ReturnType<typeof setTimeout> | undefined
 
 // Moving an item between two Sortable lists makes Sortable move the real DOM
 // node across Vue components. Without remounting both group sections, Vue can
@@ -50,7 +52,7 @@ const quickGroup = computed<Group | null>(
 )
 
 const quickGroupLabel = computed(() =>
-  quickGroup.value ? groupLabel(quickGroup.value, t) : t('groups.ungrouped')
+  quickGroup.value ? groupLabel(quickGroup.value, t) : t('list.selectGroup')
 )
 
 const groupMenuItems = computed(() =>
@@ -59,13 +61,17 @@ const groupMenuItems = computed(() =>
     icon: 'i-lucide-tag',
     onSelect: () => {
       quickGroupId.value = group.id
-      quickGroupTouched.value = true
-      nextTick(() => {
-        window.setTimeout(
-          () => quickInput.value?.focus({ preventScroll: true }),
-          60
-        )
-      })
+
+      if (pendingGroupSelection.value) {
+        const text = quickText.value.trim()
+        pendingGroupSelection.value = false
+        if (text) {
+          void addQuickItem(text, group.id).then(() => focusQuickInputSoon())
+        }
+        return
+      }
+
+      focusQuickInputSoon()
     }
   }))
 )
@@ -78,23 +84,15 @@ const showSuggestions = computed(
 watch(
   () => list.groups.value.map(group => group.id),
   ids => {
-    if (!quickGroupId.value || !ids.includes(quickGroupId.value)) {
-      quickGroupId.value = ids[0] ?? null
+    if (quickGroupId.value && !ids.includes(quickGroupId.value)) {
+      quickGroupId.value = null
     }
-  },
-  { immediate: true }
+  }
 )
-
-watch(quickText, value => {
-  if (quickGroupTouched.value) return
-
-  const groupKey = classifyGrocery(value)
-  const groupId = groupKey ? defaultGroupId(groupKey) : null
-  if (groupId) quickGroupId.value = groupId
-})
 
 onBeforeUnmount(() => {
   if (quickBlurTimer) clearTimeout(quickBlurTimer)
+  if (promptTimer) clearTimeout(promptTimer)
 })
 
 function onQuickFocus() {
@@ -112,9 +110,34 @@ function preventMenuAutoFocus(event: Event) {
   event.preventDefault()
 }
 
+function focusQuickInputSoon(delay = 60) {
+  window.setTimeout(() => quickInput.value?.focus({ preventScroll: true }), delay)
+}
+
+function onGroupMenuOpenChange(open: boolean) {
+  groupMenuOpen.value = open
+  if (promptTimer) clearTimeout(promptTimer)
+
+  if (!open && pendingGroupSelection.value) {
+    // Give a selecting menu item a chance to run before treating the close as cancel.
+    promptTimer = setTimeout(() => {
+      if (!pendingGroupSelection.value) return
+      pendingGroupSelection.value = false
+      quickInput.value?.focus({ preventScroll: true })
+    }, 120)
+  }
+}
+
 async function selectSuggestion(suggestion: GroceryItem) {
   if (quickBlurTimer) clearTimeout(quickBlurTimer)
-  await addQuickItem(suggestion.name, suggestion.group)
+
+  const groupId =
+    defaultGroupId(suggestion.group) ??
+    quickGroupId.value ??
+    list.groups.value[0]?.id ??
+    null
+
+  await addQuickItem(suggestion.name, groupId)
 }
 
 function prefersReducedMotion() {
@@ -213,18 +236,11 @@ function defaultGroupId(key: DefaultGroupKey): string | null {
   return list.groups.value.find(group => group.defaultKey === key)?.id ?? null
 }
 
-async function addQuickItem(text: string, categoryKey: DefaultGroupKey | null) {
-  const mappedGroupId = categoryKey ? defaultGroupId(categoryKey) : null
-  const groupId =
-    mappedGroupId ??
-    quickGroupId.value ??
-    list.groups.value[0]?.id ??
-    null
-
+async function addQuickItem(text: string, groupId: string | null) {
   list.addItem({ groupId, purchased: false, text })
-  if (mappedGroupId) quickGroupId.value = mappedGroupId
   quickText.value = ''
-  quickGroupTouched.value = false
+  quickGroupId.value = null
+  pendingGroupSelection.value = false
 
   await nextTick()
   quickInput.value?.focus({ preventScroll: true })
@@ -237,8 +253,17 @@ async function quickAdd() {
     return
   }
 
-  const catalogGroup = quickGroupTouched.value ? null : classifyGrocery(text)
-  await addQuickItem(text, catalogGroup)
+  if (!quickGroupId.value && groupMenuItems.value.length > 0) {
+    if (quickBlurTimer) clearTimeout(quickBlurTimer)
+    if (promptTimer) clearTimeout(promptTimer)
+    quickInputFocused.value = false
+    pendingGroupSelection.value = true
+    groupMenuOpen.value = true
+    return
+  }
+
+  const groupId = quickGroupId.value ?? list.groups.value[0]?.id ?? null
+  await addQuickItem(text, groupId)
 }
 
 async function loadSample() {
@@ -387,14 +412,17 @@ function onSort(payload: Parameters<typeof list.applySort>[0]) {
 
         <UDropdownMenu
           v-if="groupMenuItems.length > 0"
+          :open="groupMenuOpen"
           :items="groupMenuItems"
           :content="{ align: 'start', side: 'top', onCloseAutoFocus: preventMenuAutoFocus }"
           :ui="{ content: 'w-56' }"
+          @update:open="onGroupMenuOpenChange"
         >
           <button
             type="button"
-            class="flex max-w-28 shrink-0 items-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold text-toned transition hover:bg-muted"
-            :aria-label="`${t('list.group')}: ${quickGroupLabel}`"
+            class="flex max-w-28 shrink-0 items-center gap-1.5 rounded-xl px-2 py-2 text-xs font-extrabold transition hover:bg-muted"
+            :class="quickGroup ? 'text-toned' : 'text-dimmed'"
+            :aria-label="quickGroup ? `${t('list.group')}: ${quickGroupLabel}` : t('list.selectGroup')"
           >
             <span
               class="size-2 shrink-0 rounded-full"

@@ -8,6 +8,7 @@ export type DefaultGroupKey =
   | 'produce'
   | 'bakery'
   | 'meat'
+  | 'deli'
   | 'fish'
   | 'dairy'
   | 'frozen'

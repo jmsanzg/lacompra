@@ -8,9 +8,9 @@ La Compra keeps everything on your device: no account, no server, no tracking. T
 
 - **Two shopping tabs** — “To purchase” and “Purchased”. Ticking an item fades it out of one tab and adds it to the other, with an undo snackbar.
 - **Fast line editing** — every item has an editable name, a quantity (default `1`) and a remove button. Press **Enter** while editing to create the next empty line, already focused.
-- **Spanish grocery autocomplete** — the quick-add bar suggests from a catalog of 800+ Spanish groceries, colours the matching group while typing and automatically files the item into its supermarket section. The input keeps focus after adding so you can type the next item immediately.
+- **Spanish grocery autocomplete** — the quick-add bar suggests from a catalog of 800+ Spanish groceries. Picking a suggestion adds it directly to its supermarket section. If you type an item without picking a suggestion, pressing Enter/the plus button asks you to choose a section first. The section resets after each added item, and the input keeps focus so you can type the next one immediately.
 - **Drag to reorder** — use the grip handle to sort items, on desktop and touch devices.
-- **Supermarket grouping** — 15 default groups (fruit & vegetables, meat, fish, dairy, bakery, cleaning, pets…). Items can be moved between groups from the colour dot menu, and groups can be added, removed or restored in Configuration.
+- **Supermarket grouping** — 16 default groups (fruit & vegetables, meat, cold cuts & sausages, fish, dairy, bakery, cleaning, pets…). Items can be moved between groups from the colour dot menu, and groups can be added, removed or restored in Configuration.
 - **Configuration**
   - Language: English, Français, Deutsch, Español. The browser language is used automatically on first launch.
   - Six palettes: White, Crème, Sage, Sky, Dark, Midnight.

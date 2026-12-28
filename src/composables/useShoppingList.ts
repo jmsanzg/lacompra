@@ -6,9 +6,13 @@ import {
   GROUP_COLOR_PALETTE,
   UNGROUPED_COLOR
 } from '@/config'
+import { classifyGrocery } from '@/data/groceries'
 import type { DefaultGroupKey, Group, Item, ItemSection, SortPayload } from '@/types'
 
+const DATA_VERSION = 2
+
 interface StoreState {
+  version: number
   groups: Group[]
   items: Item[]
 }
@@ -28,14 +32,18 @@ function makeId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
 }
 
-function createDefaultGroups(): Group[] {
-  const now = Date.now()
-  return DEFAULT_GROUPS.map(key => ({
+function createDefaultGroup(key: DefaultGroupKey, createdAt = Date.now()): Group {
+  return {
     id: key,
     defaultKey: key,
     color: DEFAULT_GROUP_COLORS[key],
-    createdAt: now
-  }))
+    createdAt
+  }
+}
+
+function createDefaultGroups(): Group[] {
+  const now = Date.now()
+  return DEFAULT_GROUPS.map(key => createDefaultGroup(key, now))
 }
 
 function sanitizeText(value: unknown): string {
@@ -94,12 +102,20 @@ function normalizeItem(raw: unknown): Item | null {
 function loadState(): StoreState {
   try {
     const raw = localStorage.getItem(DATA_STORAGE_KEY)
-    if (!raw) return { groups: createDefaultGroups(), items: [] }
+    if (!raw) {
+      return { version: DATA_VERSION, groups: createDefaultGroups(), items: [] }
+    }
 
     const parsed = JSON.parse(raw) as Partial<StoreState>
+    const storedVersion = typeof parsed.version === 'number' ? parsed.version : 1
     const groups = Array.isArray(parsed.groups)
       ? parsed.groups.map(normalizeGroup).filter((group): group is Group => group !== null)
       : createDefaultGroups()
+
+    if (storedVersion < 2 && !groups.some(group => group.defaultKey === 'deli')) {
+      groups.push(createDefaultGroup('deli'))
+    }
+
     const groupIds = new Set(groups.map(group => group.id))
     const items = Array.isArray(parsed.items)
       ? parsed.items
@@ -111,9 +127,21 @@ function loadState(): StoreState {
           }))
       : []
 
-    return { groups, items }
+    if (storedVersion < 2) {
+      const meatGroup = groups.find(group => group.defaultKey === 'meat')
+      const deliGroup = groups.find(group => group.defaultKey === 'deli')
+      if (meatGroup && deliGroup) {
+        for (const item of items) {
+          if (item.groupId === meatGroup.id && classifyGrocery(item.text) === 'deli') {
+            item.groupId = deliGroup.id
+          }
+        }
+      }
+    }
+
+    return { version: DATA_VERSION, groups, items }
   } catch {
-    return { groups: createDefaultGroups(), items: [] }
+    return { version: DATA_VERSION, groups: createDefaultGroups(), items: [] }
   }
 }
 
@@ -371,12 +399,7 @@ function restoreDefaultGroups(): Group[] {
 
   for (const key of DEFAULT_GROUPS) {
     if (existingKeys.has(key)) continue
-    const group: Group = {
-      id: key,
-      defaultKey: key,
-      color: DEFAULT_GROUP_COLORS[key],
-      createdAt: now
-    }
+    const group = createDefaultGroup(key, now)
     state.groups.push(group)
     added.push(group)
   }
@@ -385,6 +408,7 @@ function restoreDefaultGroups(): Group[] {
 }
 
 function resetAll() {
+  state.version = DATA_VERSION
   state.groups = createDefaultGroups()
   state.items = []
   persistState()
