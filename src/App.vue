@@ -17,12 +17,13 @@ import ShoppingListView from './components/ShoppingListView.vue'
 const { t, locale } = useI18n()
 const { settings } = useSettings()
 const list = useShoppingList()
-const { snackbar, hide: hideSnackbar } = useSnackbar()
+const { snackbar, show, hide: hideSnackbar } = useSnackbar()
 
 // Capture the install prompt as early as possible.
 usePwaInstall()
 
 const tab = ref<TabId>('purchase')
+const clearOpen = ref(false)
 const scrollArea = ref<HTMLElement | null>(null)
 let backListener: { remove: () => Promise<void> } | null = null
 
@@ -81,13 +82,41 @@ watch(tab, async () => {
   await nextTick()
   scrollArea.value?.scrollTo({ top: 0, behavior: 'auto' })
 })
+
+function clearPurchased() {
+  const removed = list.clearPurchased()
+  clearOpen.value = false
+
+  show({
+    message: t('list.cleared'),
+    icon: 'i-lucide-check-check',
+    actionLabel: t('common.undo'),
+    onAction: () => list.restoreItems(removed),
+    duration: 4500
+  })
+}
 </script>
 
 <template>
   <UApp :toaster="null" :locale="uiLocale">
     <div class="app-frame">
       <div class="app-shell">
-        <AppHeader />
+        <AppHeader>
+          <template #actions>
+            <UButton
+              v-if="tab === 'purchased' && purchased > 0"
+              variant="soft"
+              color="neutral"
+              size="sm"
+              icon="i-lucide-trash"
+              square
+              class="rounded-xl"
+              :aria-label="t('list.clearPurchased')"
+              :title="t('list.clearPurchased')"
+              @click="clearOpen = true"
+            />
+          </template>
+        </AppHeader>
 
         <main ref="scrollArea" class="scroll-area relative flex-1 overflow-y-auto">
           <Transition name="view" mode="out-in">
@@ -106,6 +135,23 @@ watch(tab, async () => {
         </main>
 
         <AppSnackbar />
+
+        <UModal
+          v-model:open="clearOpen"
+          :title="t('list.clearTitle')"
+          :description="t('list.clearBody')"
+        >
+          <template #footer>
+            <div class="flex w-full justify-end gap-2">
+              <UButton color="neutral" variant="ghost" @click="clearOpen = false">
+                {{ t('common.cancel') }}
+              </UButton>
+              <UButton color="error" icon="i-lucide-trash" @click="clearPurchased">
+                {{ t('list.clearConfirm') }}
+              </UButton>
+            </div>
+          </template>
+        </UModal>
 
         <BottomNav
           :active="tab"

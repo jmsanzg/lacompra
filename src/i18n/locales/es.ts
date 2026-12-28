@@ -9,11 +9,6 @@ export default {
     settings: 'Ajustes'
   },
   list: {
-    purchaseTitle: 'Pendientes',
-    purchasedTitle: 'Ya comprados',
-    remaining: '{count} artículo pendiente | {count} artículos pendientes',
-    purchasedCount: '{count} artículo comprado | {count} artículos comprados',
-    summary: '{purchased} de {total} comprados',
     emptyTitle: 'Tu cesta está vacía',
     emptyBody:
       'Añade el primer artículo y empieza tu lista. Pulsa Intro para crear rápidamente la siguiente línea.',

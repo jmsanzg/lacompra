@@ -9,11 +9,6 @@ export default {
     settings: 'Einstellungen'
   },
   list: {
-    purchaseTitle: 'Zu kaufen',
-    purchasedTitle: 'Schon gekauft',
-    remaining: '{count} Artikel zu kaufen | {count} Artikel zu kaufen',
-    purchasedCount: '{count} Artikel gekauft | {count} Artikel gekauft',
-    summary: '{purchased} von {total} gekauft',
     emptyTitle: 'Dein Korb ist leer',
     emptyBody:
       'Füge den ersten Artikel hinzu. Mit Enter erstellst du schnell die nächste Zeile.',

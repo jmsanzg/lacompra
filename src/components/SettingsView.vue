@@ -7,7 +7,7 @@ import { usePwaInstall } from '@/composables/usePwaInstall'
 import { useSettings } from '@/composables/useSettings'
 import { useShoppingList } from '@/composables/useShoppingList'
 import { useSnackbar } from '@/composables/useSnackbar'
-import { groupLabel } from '@/i18n/groupLabel'
+import { groupLabel, sortGroupsByLabel } from '@/i18n/groupLabel'
 import type { Group, Language, ThemeId } from '@/types'
 
 const APP_VERSION = '1.0.0'
@@ -50,6 +50,10 @@ const existingNames = computed(
         groupName(group).toLocaleLowerCase(settings.language)
       )
     )
+)
+
+const sortedGroups = computed(() =>
+  sortGroupsByLabel(list.groups.value, t, settings.language)
 )
 
 const installTitle = computed(() =>
@@ -367,7 +371,7 @@ async function installApp() {
 
         <ul class="mt-1 border-t border-default">
           <li
-            v-for="group in list.groups.value"
+            v-for="group in sortedGroups"
             :key="group.id"
             class="flex items-center gap-2.5 border-b border-default px-4 py-2.5 last:border-b-0"
           >

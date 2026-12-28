@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import Sortable from 'sortablejs'
 import { useI18n } from 'vue-i18n'
 import { useShoppingList } from '@/composables/useShoppingList'
-import { groupLabel } from '@/i18n/groupLabel'
+import { useSettings } from '@/composables/useSettings'
+import { groupLabel, sortGroupsByLabel } from '@/i18n/groupLabel'
 import type { GroupOption, Item, ItemSection, SortPayload } from '@/types'
 import ItemRow from './ItemRow.vue'
 
@@ -26,11 +27,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const list = useShoppingList()
+const { settings } = useSettings()
 const listEl = ref<HTMLElement | null>(null)
 let sortable: Sortable | null = null
 
 const groupOptions = computed<GroupOption[]>(() =>
-  list.groups.value.map(group => ({
+  sortGroupsByLabel(list.groups.value, t, settings.language).map(group => ({
     id: group.id,
     label: groupLabel(group, t),
     color: group.color

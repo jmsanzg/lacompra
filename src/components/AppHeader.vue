@@ -41,6 +41,8 @@ async function install() {
       </div>
 
       <div class="ml-auto flex items-center gap-1">
+        <slot name="actions" />
+
         <UButton
           v-if="canPromptInstall"
           variant="soft"

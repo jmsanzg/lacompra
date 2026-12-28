@@ -7,7 +7,7 @@ import { useSnackbar } from '@/composables/useSnackbar'
 import { useSettings } from '@/composables/useSettings'
 import { classifyGrocery, grocerySuggestions } from '@/data/groceries'
 import type { GroceryItem } from '@/data/groceries'
-import { groupLabel } from '@/i18n/groupLabel'
+import { groupLabel, sortGroupsByLabel } from '@/i18n/groupLabel'
 import type { DefaultGroupKey, Group, Item } from '@/types'
 import EmptyState from './EmptyState.vue'
 import GroupSection from './GroupSection.vue'
@@ -22,28 +22,12 @@ const { show } = useSnackbar()
 const { settings } = useSettings()
 
 const isPurchasedView = computed(() => props.mode === 'purchased')
-const sections = computed(() => list.sectionsFor(isPurchasedView.value))
+const sections = computed(() =>
+  sortGroupsByLabel(list.sectionsFor(isPurchasedView.value), t, settings.language)
+)
 const totalItems = computed(() => list.items.value.length)
-const purchasedCount = computed(
-  () => list.items.value.filter(item => item.purchased).length
-)
-const remainingCount = computed(() => totalItems.value - purchasedCount.value)
-const progress = computed(() =>
-  totalItems.value > 0 ? Math.round((purchasedCount.value / totalItems.value) * 100) : 0
-)
-
-const title = computed(() =>
-  isPurchasedView.value ? t('list.purchasedTitle') : t('list.purchaseTitle')
-)
-
-const countLine = computed(() =>
-  isPurchasedView.value
-    ? t('list.purchasedCount', { count: purchasedCount.value }, purchasedCount.value)
-    : t('list.remaining', { count: remainingCount.value }, remainingCount.value)
-)
 
 const leavingIds = ref<string[]>([])
-const clearOpen = ref(false)
 const quickText = ref('')
 const quickInput = ref<HTMLInputElement | null>(null)
 const quickGroupId = ref<string | null>(null)
@@ -70,7 +54,7 @@ const quickGroupLabel = computed(() =>
 )
 
 const groupMenuItems = computed(() =>
-  list.groups.value.map(group => ({
+  sortGroupsByLabel(list.groups.value, t, settings.language).map(group => ({
     label: groupLabel(group, t),
     icon: 'i-lucide-tag',
     onSelect: () => {
@@ -128,20 +112,9 @@ function preventMenuAutoFocus(event: Event) {
   event.preventDefault()
 }
 
-function selectSuggestion(suggestion: GroceryItem) {
+async function selectSuggestion(suggestion: GroceryItem) {
   if (quickBlurTimer) clearTimeout(quickBlurTimer)
-
-  quickText.value = suggestion.name
-  quickGroupTouched.value = false
-  const groupId = defaultGroupId(suggestion.group)
-  if (groupId) quickGroupId.value = groupId
-
-  nextTick(() => {
-    quickInputFocused.value = true
-    quickInput.value?.focus({ preventScroll: true })
-    const end = quickInput.value?.value.length ?? 0
-    quickInput.value?.setSelectionRange(end, end)
-  })
+  await addQuickItem(suggestion.name, suggestion.group)
 }
 
 function prefersReducedMotion() {
@@ -240,6 +213,23 @@ function defaultGroupId(key: DefaultGroupKey): string | null {
   return list.groups.value.find(group => group.defaultKey === key)?.id ?? null
 }
 
+async function addQuickItem(text: string, categoryKey: DefaultGroupKey | null) {
+  const mappedGroupId = categoryKey ? defaultGroupId(categoryKey) : null
+  const groupId =
+    mappedGroupId ??
+    quickGroupId.value ??
+    list.groups.value[0]?.id ??
+    null
+
+  list.addItem({ groupId, purchased: false, text })
+  if (mappedGroupId) quickGroupId.value = mappedGroupId
+  quickText.value = ''
+  quickGroupTouched.value = false
+
+  await nextTick()
+  quickInput.value?.focus({ preventScroll: true })
+}
+
 async function quickAdd() {
   const text = quickText.value.trim()
   if (!text) {
@@ -248,18 +238,7 @@ async function quickAdd() {
   }
 
   const catalogGroup = quickGroupTouched.value ? null : classifyGrocery(text)
-  const groupId =
-    (catalogGroup ? defaultGroupId(catalogGroup) : null) ??
-    quickGroupId.value ??
-    list.groups.value[0]?.id ??
-    null
-
-  list.addItem({ groupId, purchased: false, text })
-  quickText.value = ''
-  quickGroupTouched.value = false
-
-  await nextTick()
-  quickInput.value?.focus({ preventScroll: true })
+  await addQuickItem(text, catalogGroup)
 }
 
 async function loadSample() {
@@ -299,62 +278,10 @@ function onSort(payload: Parameters<typeof list.applySort>[0]) {
     }
   }
 }
-
-function clearPurchased() {
-  const removed = list.clearPurchased()
-  clearOpen.value = false
-
-  show({
-    message: t('list.cleared'),
-    icon: 'i-lucide-check-check',
-    actionLabel: t('common.undo'),
-    onAction: () => list.restoreItems(removed),
-    duration: 4500
-  })
-}
-
 </script>
 
 <template>
-  <div class="flex min-h-full flex-col px-4 pb-6">
-    <header class="px-1 pb-4 pt-3">
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h1 class="truncate text-[1.75rem] font-extrabold leading-tight tracking-tight text-highlighted">
-            {{ title }}
-          </h1>
-          <p class="mt-0.5 text-sm font-semibold text-muted">
-            {{ countLine }}
-          </p>
-        </div>
-
-        <UButton
-          v-if="isPurchasedView && purchasedCount > 0"
-          variant="soft"
-          color="neutral"
-          size="sm"
-          icon="i-lucide-trash"
-          class="mt-1 shrink-0"
-          :aria-label="t('list.clearPurchased')"
-          @click="clearOpen = true"
-        >
-          <span class="hidden sm:inline">{{ t('list.clearPurchased') }}</span>
-        </UButton>
-      </div>
-
-      <div v-if="totalItems > 0" class="mt-4 flex items-center gap-3">
-        <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
-          <div
-            class="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
-            :style="{ width: `${progress}%` }"
-          />
-        </div>
-        <span class="shrink-0 text-[11px] font-extrabold tabular-nums text-muted">
-          {{ t('list.summary', { purchased: purchasedCount, total: totalItems }) }}
-        </span>
-      </div>
-    </header>
-
+  <div class="flex min-h-full flex-col px-4 pb-6 pt-3">
     <template v-if="sections.length > 0">
       <GroupSection
         v-for="section in sections"
@@ -375,6 +302,7 @@ function clearPurchased() {
 
     <template v-else-if="isPurchasedView">
       <EmptyState
+        class="my-auto"
         icon="i-lucide-shopping-bag"
         :title="t('list.emptyPurchasedTitle')"
         :body="t('list.emptyPurchasedBody')"
@@ -383,6 +311,7 @@ function clearPurchased() {
 
     <template v-else-if="totalItems === 0">
       <EmptyState
+        class="my-auto"
         icon="i-lucide-shopping-basket"
         :title="t('list.emptyTitle')"
         :body="t('list.emptyBody')"
@@ -410,6 +339,7 @@ function clearPurchased() {
 
     <template v-else>
       <EmptyState
+        class="my-auto"
         icon="i-lucide-check-check"
         tone="success"
         :title="t('list.allDoneTitle')"
@@ -504,23 +434,6 @@ function clearPurchased() {
         />
       </form>
     </div>
-
-    <UModal
-      v-model:open="clearOpen"
-      :title="t('list.clearTitle')"
-      :description="t('list.clearBody')"
-    >
-      <template #footer>
-        <div class="flex w-full justify-end gap-2">
-          <UButton color="neutral" variant="ghost" @click="clearOpen = false">
-            {{ t('common.cancel') }}
-          </UButton>
-          <UButton color="error" icon="i-lucide-trash" @click="clearPurchased">
-            {{ t('list.clearConfirm') }}
-          </UButton>
-        </div>
-      </template>
-    </UModal>
   </div>
 </template>
 

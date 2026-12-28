@@ -9,11 +9,6 @@ export default {
     settings: 'Configuration'
   },
   list: {
-    purchaseTitle: 'To purchase',
-    purchasedTitle: 'Already purchased',
-    remaining: '{count} item left to buy | {count} items left to buy',
-    purchasedCount: '{count} item bought | {count} items bought',
-    summary: '{purchased} of {total} bought',
     emptyTitle: 'Your basket is empty',
     emptyBody:
       'Add the first item and start your list. Press Enter to quickly create the next line.',

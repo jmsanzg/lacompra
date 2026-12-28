@@ -9,11 +9,6 @@ export default {
     settings: 'Réglages'
   },
   list: {
-    purchaseTitle: 'À acheter',
-    purchasedTitle: 'Déjà achetés',
-    remaining: '{count} article à acheter | {count} articles à acheter',
-    purchasedCount: '{count} article acheté | {count} articles achetés',
-    summary: '{purchased} sur {total} achetés',
     emptyTitle: 'Votre panier est vide',
     emptyBody:
       'Ajoutez le premier article pour commencer. Appuyez sur Entrée pour créer rapidement la ligne suivante.',
