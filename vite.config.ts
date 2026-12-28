@@ -1,14 +1,29 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import ui from '@nuxt/ui/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ mode }) => {
   const base = mode === 'gh-pages' ? '/lacompra/' : '/'
+  const buildId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+  const versionPlugin: Plugin = {
+    name: 'lacompra-version',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ version: buildId })
+      })
+    }
+  }
 
   return {
     base,
+    define: {
+      __BUILD_ID__: JSON.stringify(buildId)
+    },
     plugins: [
       vue(),
       ui({
@@ -73,7 +88,8 @@ export default defineConfig(({ mode }) => {
         devOptions: {
           enabled: false
         }
-      })
+      }),
+      versionPlugin
     ],
     resolve: {
       alias: {

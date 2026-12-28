@@ -19,3 +19,44 @@ app.mount('#app')
 if (!isNativePlatform()) {
   registerSW({ immediate: true })
 }
+
+const VERSION_RELOAD_KEY = 'lacompra:version-reload'
+
+async function checkForNewVersion() {
+  if (import.meta.env.DEV) return
+
+  try {
+    const response = await fetch(
+      `${import.meta.env.BASE_URL}version.json?t=${Date.now()}`,
+      { cache: 'no-store' }
+    )
+    if (!response.ok) return
+
+    const data = (await response.json()) as { version?: string }
+    if (!data.version || data.version === __BUILD_ID__) return
+    if (sessionStorage.getItem(VERSION_RELOAD_KEY) === data.version) return
+
+    sessionStorage.setItem(VERSION_RELOAD_KEY, data.version)
+
+    // Drop the old service worker and caches so the reload cannot serve the
+    // previous build again.
+    if ('serviceWorker' in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations()
+      await Promise.all(registrations.map(registration => registration.unregister()))
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys()
+      await Promise.all(keys.map(key => caches.delete(key)))
+    }
+
+    window.location.reload()
+  } catch {
+    // Offline or version file unavailable: keep the current build.
+  }
+}
+
+void checkForNewVersion()
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') void checkForNewVersion()
+})

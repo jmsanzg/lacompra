@@ -67,6 +67,8 @@ Deploy the contents of `dist/` to any static host. After deploying over **HTTPS*
 
 The web app ships a web manifest, 192/512 px icons, a maskable icon, and a Workbox service worker that precaches the app shell. The Capacitor build does **not** register the service worker, because its assets are bundled inside the native app.
 
+Every production build also emits `version.json`. When the app opens or returns to the foreground, it checks that file (bypassing caches). If a newer build is deployed, it clears the old service worker/caches and reloads into the new version. In development this check is skipped.
+
 ### GitHub Pages
 
 The project also has a GitHub Pages build:
