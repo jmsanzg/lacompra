@@ -12,7 +12,6 @@ export default {
     emptyTitle: 'Your basket is empty',
     emptyBody:
       'Add the first item and start your list. Press Enter to quickly create the next line.',
-    emptyAction: 'Add your first item',
     sampleAction: 'Load an example list',
     emptyPurchasedTitle: 'Nothing purchased yet',
     emptyPurchasedBody: 'Tick an item in “To purchase” and it will move here.',

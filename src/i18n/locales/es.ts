@@ -12,7 +12,6 @@ export default {
     emptyTitle: 'Tu cesta está vacía',
     emptyBody:
       'Añade el primer artículo y empieza tu lista. Pulsa Intro para crear rápidamente la siguiente línea.',
-    emptyAction: 'Añadir mi primer artículo',
     sampleAction: 'Cargar una lista de ejemplo',
     emptyPurchasedTitle: 'Todavía no has comprado nada',
     emptyPurchasedBody:

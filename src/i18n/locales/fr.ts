@@ -12,7 +12,6 @@ export default {
     emptyTitle: 'Votre panier est vide',
     emptyBody:
       'Ajoutez le premier article pour commencer. Appuyez sur Entrée pour créer rapidement la ligne suivante.',
-    emptyAction: 'Ajouter mon premier article',
     sampleAction: 'Charger un exemple de liste',
     emptyPurchasedTitle: 'Aucun achat pour le moment',
     emptyPurchasedBody:

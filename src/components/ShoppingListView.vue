@@ -226,12 +226,6 @@ function onMoveToGroup(item: Item, groupId: string) {
   })
 }
 
-async function addFirst() {
-  const groupId = list.groups.value[0]?.id ?? null
-  const created = list.addItem({ groupId, purchased: false })
-  await focusItem(created.id)
-}
-
 function defaultGroupId(key: DefaultGroupKey): string | null {
   return list.groups.value.find(group => group.defaultKey === key)?.id ?? null
 }
@@ -342,14 +336,6 @@ function onSort(payload: Parameters<typeof list.applySort>[0]) {
         :body="t('list.emptyBody')"
       >
         <UButton
-          icon="i-lucide-plus"
-          size="md"
-          class="rounded-full px-5 font-bold"
-          @click="addFirst"
-        >
-          {{ t('list.emptyAction') }}
-        </UButton>
-        <UButton
           variant="ghost"
           color="neutral"
           size="xs"
@@ -373,7 +359,7 @@ function onSort(payload: Parameters<typeof list.applySort>[0]) {
     </template>
 
     <div
-      v-if="!isPurchasedView && totalItems > 0"
+      v-if="!isPurchasedView"
       class="quick-add-dock sticky bottom-0 z-20 -mx-4 mt-auto px-4 pb-3 pt-8"
     >
       <form

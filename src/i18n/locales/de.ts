@@ -12,7 +12,6 @@ export default {
     emptyTitle: 'Dein Korb ist leer',
     emptyBody:
       'Füge den ersten Artikel hinzu. Mit Enter erstellst du schnell die nächste Zeile.',
-    emptyAction: 'Ersten Artikel hinzufügen',
     sampleAction: 'Beispielliste laden',
     emptyPurchasedTitle: 'Noch nichts gekauft',
     emptyPurchasedBody:
