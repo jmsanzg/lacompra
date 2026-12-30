@@ -1,8 +1,8 @@
 import { reactive, watch } from 'vue'
-import { SETTINGS_STORAGE_KEY, THEMES } from '@/config'
+import { LANGUAGES, SETTINGS_STORAGE_KEY, THEMES } from '@/config'
 import type { Language, Settings, ThemeId } from '@/types'
 
-const SUPPORTED_LANGUAGES: Language[] = ['en', 'fr', 'de', 'es']
+const SUPPORTED_LANGUAGES = LANGUAGES.map(language => language.id)
 
 function isLanguage(value: unknown): value is Language {
   return typeof value === 'string' && SUPPORTED_LANGUAGES.includes(value as Language)

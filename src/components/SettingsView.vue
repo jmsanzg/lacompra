@@ -8,9 +8,8 @@ import { useSettings } from '@/composables/useSettings'
 import { useShoppingList } from '@/composables/useShoppingList'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { groupLabel, sortGroupsByLabel } from '@/i18n/groupLabel'
-import type { Group, Language, ThemeId } from '@/types'
-
-const APP_VERSION = '1.0.0'
+import { version as APP_VERSION } from '../../package.json'
+import type { Group } from '@/types'
 
 const { t } = useI18n()
 const { settings, setLanguage, setTheme, setShowQuantities, resetSettings } =
@@ -66,14 +65,6 @@ const installBody = computed(() =>
 
 function groupName(group: Group): string {
   return groupLabel(group, t)
-}
-
-function chooseLanguage(language: Language) {
-  setLanguage(language)
-}
-
-function chooseTheme(theme: ThemeId) {
-  setTheme(theme)
 }
 
 async function addGroup() {
@@ -212,7 +203,7 @@ async function installApp() {
               type="button"
               class="language-option"
               :class="{ 'is-selected': settings.language === language.id }"
-              @click="chooseLanguage(language.id)"
+              @click="setLanguage(language.id)"
             >
               <span class="text-lg leading-none">{{ language.flag }}</span>
               <span class="min-w-0 flex-1 truncate text-left text-sm font-bold">
@@ -242,7 +233,7 @@ async function installApp() {
               type="button"
               class="theme-option"
               :class="{ 'is-selected': settings.theme === theme.id }"
-              @click="chooseTheme(theme.id)"
+              @click="setTheme(theme.id)"
             >
               <span
                 class="theme-preview"

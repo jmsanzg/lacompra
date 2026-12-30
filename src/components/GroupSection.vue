@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import Sortable from 'sortablejs'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useShoppingList } from '@/composables/useShoppingList'
 import { useSettings } from '@/composables/useSettings'
 import { groupLabel, sortGroupsByLabel } from '@/i18n/groupLabel'
-import type { GroupOption, Item, ItemSection, SortPayload } from '@/types'
+import type { GroupOption, Item, ItemSection } from '@/types'
 import ItemRow from './ItemRow.vue'
 
 const props = defineProps<{
   section: ItemSection
-  tab: 'purchase' | 'purchased'
   showQuantities: boolean
   leavingIds: string[]
 }>()
@@ -22,15 +20,11 @@ const emit = defineEmits<{
   'update-text': [item: Item, value: string]
   'update-quantity': [item: Item, value: number]
   'move-to-group': [item: Item, groupId: string]
-  sorted: [payload: SortPayload]
 }>()
 
 const { t } = useI18n()
 const list = useShoppingList()
 const { settings } = useSettings()
-const listEl = ref<HTMLElement | null>(null)
-let sortable: Sortable | null = null
-
 const groupOptions = computed<GroupOption[]>(() =>
   sortGroupsByLabel(list.groups.value, t, settings.language).map(group => ({
     id: group.id,
@@ -40,65 +34,6 @@ const groupOptions = computed<GroupOption[]>(() =>
 )
 
 const title = computed(() => groupLabel(props.section, t))
-
-function collectIds(element: HTMLElement): string[] {
-  return Array.from(element.children)
-    .filter(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.hasAttribute('data-item-id')
-    )
-    .map(child => child.dataset.itemId ?? '')
-    .filter(Boolean)
-}
-
-function groupIdFrom(element: HTMLElement): string | null {
-  const raw = element.dataset.groupId
-  return !raw || raw === '__ungrouped__' ? null : raw
-}
-
-function onEnd(event: Sortable.SortableEvent) {
-  const movedId = (event.item as HTMLElement).dataset.itemId
-  if (!movedId) return
-
-  const from = event.from as HTMLElement
-  const to = event.to as HTMLElement
-
-  emit('sorted', {
-    sourceGroupId: groupIdFrom(from),
-    targetGroupId: groupIdFrom(to),
-    sourceIds: collectIds(from),
-    targetIds: collectIds(to),
-    movedId
-  })
-}
-
-onMounted(() => {
-  if (!listEl.value) return
-
-  sortable = Sortable.create(listEl.value, {
-    group: {
-      name: `lacompra-${props.tab}`,
-      pull: true,
-      put: true
-    },
-    handle: '.drag-handle',
-    animation: 190,
-    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-    ghostClass: 'sortable-ghost',
-    chosenClass: 'sortable-chosen',
-    dragClass: 'sortable-drag',
-    fallbackOnBody: true,
-    swapThreshold: 0.6,
-    scroll: true,
-    bubbleScroll: true,
-    onEnd
-  })
-})
-
-onBeforeUnmount(() => {
-  sortable?.destroy()
-  sortable = null
-})
 </script>
 
 <template>
@@ -117,15 +52,10 @@ onBeforeUnmount(() => {
       </span>
     </header>
 
-    <ul
-      ref="listEl"
-      class="group-list surface-card list-none overflow-hidden rounded-[1.35rem] p-1"
-      :data-group-id="section.groupId ?? '__ungrouped__'"
-    >
+    <ul class="group-list surface-card list-none overflow-hidden rounded-[1.35rem] p-1">
       <li
         v-for="item in section.items"
         :key="item.id"
-        :data-item-id="item.id"
         class="item-shell"
         :class="{ 'is-leaving': leavingIds.includes(item.id) }"
       >

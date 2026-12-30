@@ -18,6 +18,9 @@ export default {
     allDoneTitle: 'All done!',
     allDoneBody: 'Everything on your list is in the basket. Enjoy your shopping!',
     addPlaceholder: 'Add an item…',
+    addTitle: 'Add item',
+    addAndContinue: 'Add and continue',
+    addAndClose: 'Add and close',
     itemPlaceholder: 'Item name',
     quantity: 'Quantity',
     group: 'Group',
@@ -26,7 +29,6 @@ export default {
     increase: 'Increase quantity',
     toggle: 'Mark “{name}” as purchased',
     remove: 'Remove item',
-    drag: 'Drag to reorder',
     itemRemoved: 'Item removed',
     movedToPurchased: 'Moved to Purchased',
     movedToPurchase: 'Moved back to To purchase',
@@ -54,7 +56,7 @@ export default {
     quantitiesOff: 'Quantities are hidden',
     groups: 'Grouping',
     groupsHelp:
-      'Organise items by supermarket section. Drag items between groups on your list.',
+      'Organise items by supermarket section. Use the colour dot on an item to move it between groups.',
     newGroupPlaceholder: 'New group name, e.g. Deli',
     addGroup: 'Add group',
     groupExists: 'A group with that name already exists.',
@@ -137,7 +139,6 @@ export default {
     bananas: 'Bananas'
   },
   common: {
-    add: 'Add',
     cancel: 'Cancel',
     close: 'Close',
     undo: 'Undo',

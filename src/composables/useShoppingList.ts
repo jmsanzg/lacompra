@@ -7,7 +7,8 @@ import {
   UNGROUPED_COLOR
 } from '@/config'
 import { classifyGrocery } from '@/data/groceries'
-import type { DefaultGroupKey, Group, Item, ItemSection, SortPayload } from '@/types'
+import { clampQuantity } from '@/utils/quantity'
+import type { DefaultGroupKey, Group, Item, ItemSection } from '@/types'
 
 const DATA_VERSION = 2
 
@@ -51,9 +52,7 @@ function sanitizeText(value: unknown): string {
 }
 
 function sanitizeQuantity(value: unknown): number {
-  const number = Number(value)
-  if (!Number.isFinite(number)) return 1
-  return Math.min(999, Math.max(1, Math.round(number)))
+  return clampQuantity(Number(value))
 }
 
 function normalizeGroup(raw: unknown): Group | null {
@@ -183,6 +182,10 @@ function getGroup(groupId: string | null): Group | undefined {
   return groupId ? state.groups.find(group => group.id === groupId) : undefined
 }
 
+function defaultGroupId(key: DefaultGroupKey): string | null {
+  return state.groups.find(group => group.defaultKey === key)?.id ?? null
+}
+
 function nextOrder(groupId: string | null, purchased: boolean): number {
   const siblings = state.items.filter(
     item => item.groupId === groupId && item.purchased === purchased
@@ -296,28 +299,6 @@ function restoreItems(itemsToRestore: Item[]) {
   }
 }
 
-function applySort(payload: SortPayload) {
-  const moved = getItem(payload.movedId)
-  if (!moved) return
-
-  moved.groupId =
-    payload.targetGroupId && getGroup(payload.targetGroupId)
-      ? payload.targetGroupId
-      : null
-
-  payload.targetIds.forEach((id, index) => {
-    const item = getItem(id)
-    if (item) item.order = index
-  })
-
-  payload.sourceIds.forEach((id, index) => {
-    const item = getItem(id)
-    if (item) item.order = index
-  })
-
-  moved.updatedAt = Date.now()
-}
-
 function sectionsFor(purchased: boolean): ItemSection[] {
   const byGroup = new Map<string | null, Item[]>()
 
@@ -420,6 +401,7 @@ export function useShoppingList() {
     groups,
     sectionsFor,
     getGroup,
+    defaultGroupId,
     addItem,
     updateText,
     updateQuantity,
@@ -429,7 +411,6 @@ export function useShoppingList() {
     restoreItem,
     clearPurchased,
     restoreItems,
-    applySort,
     addGroup,
     removeGroup,
     restoreDefaultGroups,

@@ -8,8 +8,7 @@ La Compra keeps everything on your device: no account, no server, no tracking. T
 
 - **Two shopping tabs** — “To purchase” and “Purchased”. Ticking an item fades it out of one tab and adds it to the other, with an undo snackbar.
 - **Fast line editing** — every item has an editable name, a quantity (default `1`) and a remove button. Press **Enter** while editing to create the next empty line, already focused.
-- **Spanish grocery autocomplete** — the quick-add bar suggests from a catalog of 800+ Spanish groceries. Picking a suggestion adds it directly to its supermarket section. If you type an item without picking a suggestion, pressing Enter/the plus button asks you to choose a section first. The section resets after each added item, and the input keeps focus so you can type the next one immediately.
-- **Drag to reorder** — use the grip handle to sort items, on desktop and touch devices.
+- **Spanish grocery autocomplete** — the header plus button opens a compact add-item dialog with text, section and quantity. Typing suggests from a catalog of 800+ Spanish groceries; picking a suggestion fills the item name and its supermarket section. A section is never preselected. Add items one at a time with **Add and close**, or keep the dialog open with **Add and continue** to enter several in a row.
 - **Supermarket grouping** — 16 default groups (fruit & vegetables, meat, cold cuts & sausages, fish, dairy, bakery, cleaning, pets…). Items can be moved between groups from the colour dot menu, and groups can be added, removed or restored in Configuration.
 - **Configuration**
   - Language: English, Français, Deutsch, Español. The browser language is used automatically on first launch.
@@ -27,7 +26,6 @@ La Compra keeps everything on your device: no account, no server, no tracking. T
 | Build | Vite 8 |
 | UI | Nuxt UI 4 + Tailwind CSS 4 |
 | i18n | vue-i18n |
-| Drag & drop | SortableJS |
 | PWA | vite-plugin-pwa (Workbox) |
 | Android | Capacitor 8 |
 | Icons | Lucide via Iconify |
@@ -196,11 +194,12 @@ src/
 │   ├── main.css             # Tailwind/Nuxt UI imports, app styles, motion
 │   └── themes.css           # Six palette definitions
 ├── components/
+│   ├── AddItemModal.vue     # Add item dialog + grocery suggestions
 │   ├── AppHeader.vue
 │   ├── AppSnackbar.vue      # Undo notifications
 │   ├── BottomNav.vue
 │   ├── EmptyState.vue
-│   ├── GroupSection.vue     # Grouped list + SortableJS
+│   ├── GroupSection.vue     # Grouped list
 │   ├── ItemRow.vue
 │   ├── SettingsView.vue
 │   └── ShoppingListView.vue
@@ -210,7 +209,11 @@ src/
 │   ├── useSettings.ts
 │   ├── useShoppingList.ts
 │   └── useSnackbar.ts
+├── data/
+│   └── groceries.ts         # Spanish grocery catalog + suggestions
 ├── i18n/                    # en, fr, de, es messages
+├── utils/
+│   └── quantity.ts          # Quantity parsing and bounds
 └── config.ts                # languages, themes, default groups
 
 capacitor/

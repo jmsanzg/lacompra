@@ -20,6 +20,9 @@ export default {
     allDoneBody:
       'Todo lo de tu lista está en la cesta. ¡Disfruta de la compra!',
     addPlaceholder: 'Añadir un artículo…',
+    addTitle: 'Añadir artículo',
+    addAndContinue: 'Añadir y seguir',
+    addAndClose: 'Añadir y cerrar',
     itemPlaceholder: 'Nombre del artículo',
     quantity: 'Cantidad',
     group: 'Grupo',
@@ -28,7 +31,6 @@ export default {
     increase: 'Aumentar cantidad',
     toggle: 'Marcar «{name}» como comprado',
     remove: 'Eliminar artículo',
-    drag: 'Arrastra para ordenar',
     itemRemoved: 'Artículo eliminado',
     movedToPurchased: 'Movido a Comprados',
     movedToPurchase: 'Devuelto a «Pendientes»',
@@ -57,7 +59,7 @@ export default {
     quantitiesOff: 'Las cantidades están ocultas',
     groups: 'Grupos',
     groupsHelp:
-      'Organiza los artículos por secciones del supermercado. Arrastra artículos entre grupos en tu lista.',
+      'Organiza los artículos por secciones del supermercado. Usa el punto de color de un artículo para moverlo entre grupos.',
     newGroupPlaceholder: 'Nuevo grupo, p. ej. Charcutería',
     addGroup: 'Añadir grupo',
     groupExists: 'Ya existe un grupo con ese nombre.',
@@ -145,7 +147,6 @@ export default {
     bananas: 'Plátanos'
   },
   common: {
-    add: 'Añadir',
     cancel: 'Cancelar',
     close: 'Cerrar',
     undo: 'Deshacer',

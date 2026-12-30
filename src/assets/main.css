@@ -199,44 +199,6 @@
   }
 }
 
-/* ── Drag & drop ───────────────────────────────────────────── */
-
-.drag-handle {
-  cursor: grab;
-  touch-action: none;
-}
-
-.drag-handle:active {
-  cursor: grabbing;
-}
-
-.sortable-ghost {
-  opacity: 0.3;
-}
-
-.sortable-ghost .item-row {
-  background: color-mix(in oklab, var(--ui-primary) 8%, transparent);
-  border-radius: 1rem;
-  outline: 1.5px dashed color-mix(in oklab, var(--ui-primary) 55%, transparent);
-  outline-offset: 2px;
-}
-
-.sortable-chosen .item-row {
-  background: color-mix(in oklab, var(--ui-primary) 7%, transparent);
-  border-radius: 1rem;
-}
-
-.sortable-drag {
-  opacity: 1 !important;
-}
-
-.sortable-drag .item-row {
-  background: var(--ui-bg-elevated);
-  border-radius: 1rem;
-  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.55);
-  transform: scale(1.015);
-}
-
 /* ── Page transitions ──────────────────────────────────────── */
 
 .view-enter-active,

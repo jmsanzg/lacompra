@@ -56,14 +56,6 @@ export interface GroupOption {
   color: string
 }
 
-export interface SortPayload {
-  sourceGroupId: string | null
-  targetGroupId: string | null
-  sourceIds: string[]
-  targetIds: string[]
-  movedId: string
-}
-
 export interface Settings {
   language: Language
   languageAuto: boolean

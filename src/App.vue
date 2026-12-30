@@ -8,6 +8,7 @@ import { useSettings } from '@/composables/useSettings'
 import { useShoppingList } from '@/composables/useShoppingList'
 import { useSnackbar } from '@/composables/useSnackbar'
 import type { TabId } from '@/types'
+import AddItemModal from './components/AddItemModal.vue'
 import AppHeader from './components/AppHeader.vue'
 import AppSnackbar from './components/AppSnackbar.vue'
 import BottomNav from './components/BottomNav.vue'
@@ -23,6 +24,7 @@ const { snackbar, show, hide: hideSnackbar } = useSnackbar()
 usePwaInstall()
 
 const tab = ref<TabId>('purchase')
+const addOpen = ref(false)
 const clearOpen = ref(false)
 const scrollArea = ref<HTMLElement | null>(null)
 let backListener: { remove: () => Promise<void> } | null = null
@@ -34,6 +36,16 @@ onMounted(async () => {
   backListener = await NativeApp.addListener('backButton', ({ canGoBack }) => {
     if (snackbar.open) {
       hideSnackbar()
+      return
+    }
+
+    if (addOpen.value) {
+      addOpen.value = false
+      return
+    }
+
+    if (clearOpen.value) {
+      clearOpen.value = false
       return
     }
 
@@ -104,6 +116,18 @@ function clearPurchased() {
         <AppHeader>
           <template #actions>
             <UButton
+              v-if="tab === 'purchase'"
+              variant="soft"
+              color="primary"
+              size="sm"
+              icon="i-lucide-plus"
+              square
+              class="rounded-xl"
+              :aria-label="t('list.addTitle')"
+              :title="t('list.addTitle')"
+              @click="addOpen = true"
+            />
+            <UButton
               v-if="tab === 'purchased' && purchased > 0"
               variant="soft"
               color="neutral"
@@ -135,6 +159,8 @@ function clearPurchased() {
         </main>
 
         <AppSnackbar />
+
+        <AddItemModal v-model:open="addOpen" />
 
         <UModal
           v-model:open="clearOpen"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { MAX_QUANTITY, MIN_QUANTITY, clampQuantity, parseQuantityInput } from '@/utils/quantity'
 import type { GroupOption, Item } from '@/types'
 
 const props = defineProps<{
@@ -46,16 +47,9 @@ const quantityText = ref(String(props.item.quantity))
 const quantityInput = ref<HTMLInputElement | null>(null)
 
 watch(
-  () => props.item.purchased,
-  value => {
-    if (!props.leaving) checked.value = value
-  }
-)
-
-watch(
-  () => props.leaving,
-  value => {
-    if (!value) checked.value = props.item.purchased
+  () => [props.item.purchased, props.leaving] as const,
+  ([purchased, leaving]) => {
+    if (!leaving) checked.value = purchased
   }
 )
 
@@ -89,16 +83,14 @@ function onTextEnter(event: KeyboardEvent) {
 }
 
 function commitQuantity() {
-  const parsed = Number.parseInt(quantityText.value, 10)
-  const value = Number.isFinite(parsed) ? Math.min(999, Math.max(1, parsed)) : 1
+  const value = parseQuantityInput(quantityText.value)
   quantityText.value = String(value)
   emit('update-quantity', value)
 }
 
 function stepQuantity(delta: number) {
-  const parsed = Number.parseInt(quantityText.value, 10)
-  const current = Number.isFinite(parsed) ? parsed : props.item.quantity
-  const value = Math.min(999, Math.max(1, current + delta))
+  const current = parseQuantityInput(quantityText.value, props.item.quantity)
+  const value = clampQuantity(current + delta)
   quantityText.value = String(value)
   emit('update-quantity', value)
 }
@@ -117,15 +109,6 @@ function onQuantityEnter() {
 
 <template>
   <div class="item-row flex items-center gap-1 rounded-2xl px-1 py-0.5 sm:gap-1.5">
-    <button
-      type="button"
-      class="drag-handle -ml-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg text-dimmed opacity-55 transition hover:bg-muted hover:text-toned hover:opacity-100"
-      :aria-label="t('list.drag')"
-      :title="t('list.drag')"
-    >
-      <UIcon name="i-lucide-grip-vertical" class="size-4" />
-    </button>
-
     <UCheckbox
       :model-value="checked"
       :disabled="leaving"
@@ -179,7 +162,7 @@ function onQuantityEnter() {
       <button
         type="button"
         class="flex size-6 items-center justify-center rounded-full text-muted transition hover:bg-elevated hover:text-default disabled:opacity-35"
-        :disabled="item.quantity <= 1"
+        :disabled="item.quantity <= MIN_QUANTITY"
         :aria-label="t('list.decrease')"
         @click="stepQuantity(-1)"
       >
@@ -191,8 +174,8 @@ function onQuantityEnter() {
         v-model="quantityText"
         type="number"
         inputmode="numeric"
-        min="1"
-        max="999"
+        :min="MIN_QUANTITY"
+        :max="MAX_QUANTITY"
         class="no-number-spinners w-8 bg-transparent text-center text-[13px] font-extrabold tabular-nums text-toned outline-none"
         :aria-label="t('list.quantity')"
         @focus="focusQuantity"
@@ -203,7 +186,7 @@ function onQuantityEnter() {
       <button
         type="button"
         class="flex size-6 items-center justify-center rounded-full text-muted transition hover:bg-elevated hover:text-default disabled:opacity-35"
-        :disabled="item.quantity >= 999"
+        :disabled="item.quantity >= MAX_QUANTITY"
         :aria-label="t('list.increase')"
         @click="stepQuantity(1)"
       >
